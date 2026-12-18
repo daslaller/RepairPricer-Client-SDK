@@ -215,14 +215,15 @@ import 'package:dart_appwrite/enums.dart' as enums;
 Future<dynamic> main(final context) async {
   final env = Platform.environment;
 
-  // 1. Trade your rp_live_… API token for a read session at the broker.
-  //    The token stays server-side; it never reaches a browser.
+  // 1. Trade your rp_live_… API token for a short-lived JWT at the broker.
+  //    The token stays server-side; it never reaches a browser. A JWT
+  //    creates no session, so nothing piles up between runs.
   final rp = Client()
       .setEndpoint('https://appwrite.heid.se/v1')
       .setProject('6a57c373003e0ba11db4');
   final exec = await Functions(rp).createExecution(
     functionId: 'subscriber_session',
-    body: jsonEncode({'token': env['REPAIRPRICER_API_TOKEN']}),
+    body: jsonEncode({'token': env['REPAIRPRICER_API_TOKEN'], 'jwt': true}),
     xasync: false,
     path: '/',
     method: enums.ExecutionMethod.pOST,
@@ -230,7 +231,7 @@ Future<dynamic> main(final context) async {
   );
   final broker = jsonDecode(exec.responseBody) as Map<String, dynamic>;
   if (broker['ok'] != true) throw StateError('broker: ${broker['error']}');
-  rp.setSession(broker['secret'] as String);
+  rp.setJWT(broker['jwt'] as String); // 900 s; send 'ttlSeconds' (≤3600) for longer
 
   // 2. Pull the published snapshot blob.
   final bytes = await Storage(rp)
