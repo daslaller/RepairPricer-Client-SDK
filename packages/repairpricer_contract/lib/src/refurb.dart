@@ -169,8 +169,9 @@ class RefurbOffer {
   /// free.
   final int? shippingMinor;
 
-  /// The price was derived from the source's price differences rather than
-  /// read off the page, so it must be confirmed before ordering.
+  /// The price was worked out from the source's price differences rather than
+  /// read off the phone's own page. Shown, but never a winner: such sums have
+  /// been hundreds of kronor off, and the phone may not exist at all.
   final bool approximate;
 
   /// A key from [colourKeys], or null when unread.
@@ -255,6 +256,9 @@ enum RefurbExclusion {
 
   /// No usable exchange rate into the shop's currency.
   noRate,
+
+  /// [RefurbOffer.approximate]: the price has not been read, only estimated.
+  unconfirmed,
 }
 
 class RankedRefurbOffer {
@@ -312,9 +316,8 @@ class RefurbSlotRanking {
 /// Unlike a repair slot, nothing sold out ever wins: a part can be ordered
 /// later, but a specific second-hand phone that is gone is gone.
 ///
-/// Equal costs are settled by trade price before consumer price, then an exact
-/// price before an approximate one, then offer ID, so the winner never flips
-/// between two reads of the same data.
+/// Equal costs are settled by trade price before consumer price, then offer ID,
+/// so the winner never flips between two reads of the same data.
 ///
 /// [convertMinor] turns an amount into [currency] and returns null when it has
 /// no usable rate. It is only called for offers in another currency; without
@@ -351,6 +354,7 @@ RefurbSlotRanking rankRefurbOffers(
           _ when now.difference(offer.observedAt) > maxAge =>
             RefurbExclusion.stale,
           ProductAvailability.unknown => RefurbExclusion.stockUnknown,
+          _ when offer.approximate => RefurbExclusion.unconfirmed,
           ProductAvailability.inStock => null,
         };
         return (offer: offer, cost: cost, exclusion: exclusion);
@@ -363,7 +367,6 @@ RefurbSlotRanking rankRefurbOffers(
         (a.cost ?? 0).compareTo(b.cost ?? 0),
         flag(a.offer.priceBasis == RefurbPriceBasis.retail,
             b.offer.priceBasis == RefurbPriceBasis.retail),
-        flag(a.offer.approximate, b.offer.approximate),
       ];
       return steps.firstWhere((s) => s != 0,
           orElse: () => a.offer.offerId.compareTo(b.offer.offerId));

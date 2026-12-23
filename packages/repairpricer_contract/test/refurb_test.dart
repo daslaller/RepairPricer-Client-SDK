@@ -104,16 +104,27 @@ void main() {
     expect(r.marketAverageMinor, isNull);
   });
 
-  test('equal costs: trade first, then exact, then id, in any input order', () {
+  test('equal costs: trade before retail, then id, in any input order', () {
     final offers = [
-      _offer('a-approx', 250000, approximate: true),
       _offer('b-retail', 250000),
       _offer('c-retail', 250000),
       _offer('z-trade', 250000, basis: RefurbPriceBasis.trade),
     ];
-    const want = ['z-trade', 'b-retail', 'c-retail', 'a-approx'];
+    const want = ['z-trade', 'b-retail', 'c-retail'];
     expect(_ids(_rank(offers)), want);
     expect(_ids(_rank(offers.reversed.toList())), want);
+  });
+
+  test('an estimated price is shown but neither wins nor moves the average',
+      () {
+    final r = _rank([
+      _offer('sum', 200000, approximate: true),
+      _offer('read', 250000),
+      _offer('other', 270000),
+    ]);
+    expect(r.winner!.offer.offerId, 'read');
+    expect(r.offers.last.exclusion, RefurbExclusion.unconfirmed);
+    expect(r.marketAverageMinor, 260000);
   });
 
   test('a foreign offer needs a rate to compete', () {
