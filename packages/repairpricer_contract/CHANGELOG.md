@@ -1,3 +1,14 @@
+## 0.3.0
+
+Refurbished phones, the third category beside repair slots and products.
+Additive only: nothing existing changes and `catalogSnapshotVersion` stays.
+
+- `RefurbGrade` (new, A to F), `RefurbPriceBasis`, `RefurbSlotKey` and
+  `RefurbOffer`. A slot is model + storage + grade; colour is not part of it.
+- `rankRefurbOffers`: the cheapest purchase wins, and every losing offer is
+  returned with its cost, its distance to the winner and, when it could not
+  compete, the reason (sold out, stale, no exchange rate).
+
 ## 0.2.0
 
 Colours on parts and models. Additive only: no `catalogSnapshotVersion`

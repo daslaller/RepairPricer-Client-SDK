@@ -1,3 +1,8 @@
+## 0.4.0
+
+Refurb slots and ranking, re-exported from contract 0.3.0. No server reads yet:
+the platform does not publish refurb offers until its tables exist.
+
 ## 0.3.0
 
 Colours on parts and models (contract 0.2.0).
