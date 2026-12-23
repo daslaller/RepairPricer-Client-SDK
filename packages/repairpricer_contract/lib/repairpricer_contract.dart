@@ -27,5 +27,6 @@ export 'src/subscriber_config.dart';
 export 'src/verification.dart';
 export 'src/winner_selector.dart';
 export 'src/product_catalog.dart';
+export 'src/refurb.dart';
 export 'src/shop_cart.dart';
 export 'src/shop_management.dart';
