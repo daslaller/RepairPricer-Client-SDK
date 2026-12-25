@@ -201,13 +201,19 @@ void main() {
       colour: 'black',
       colourLabel: 'Midnat',
       supplierSku: '1002937254',
-      url: 'https://example.test/p',
+      supplierName: 'DCS',
+      productUrl: 'https://example.test/p',
+      imageUrl: 'https://example.test/p.jpg',
     );
     final json = jsonDecode(jsonEncode(offer.toJson())) as Map<String, dynamic>;
     expect(RefurbOffer.tryFromJson(json)!.toJson(), offer.toJson());
     expect(RefurbOffer.tryFromJson({...json, 'grade': 'G'}), isNull);
     expect(RefurbOffer.tryFromJson({...json, 'colour': 'plaid'})!.colourLabel,
         isNull);
+    for (final bad in ['javascript:alert(1)', 'http://example.test/p', '/p', 'https://a:b@example.test/', '']) {
+      final read = RefurbOffer.tryFromJson({...json, 'productUrl': bad, 'imageUrl': bad})!;
+      expect((read.productUrl, read.imageUrl), (null, null), reason: bad);
+    }
   });
 
   test('a zero price is refused', () {

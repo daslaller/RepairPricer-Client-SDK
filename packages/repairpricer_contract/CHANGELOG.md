@@ -1,3 +1,11 @@
+## 0.4.0
+
+`RefurbOffer` says who sells the phone and where: `supplierName`, `productUrl`
+and `imageUrl`, the names `OfferView` uses. Links are HTTPS or null.
+
+- Breaking for `RefurbOffer` only, which no tag has shipped: `url` is now
+  `productUrl`.
+
 ## 0.3.0
 
 Refurbished phones, the third category beside repair slots and products.
