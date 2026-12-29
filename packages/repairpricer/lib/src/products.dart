@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:appwrite/appwrite.dart';
 import 'package:repairpricer_contract/repairpricer_contract.dart';
 
+import 'refurb.dart';
+
 /// One pinned publication of one supplier catalog. Retain this across pages so
 /// a publication during browsing cannot mix old and new generations.
 class ProductCatalogEdition {
@@ -63,6 +65,10 @@ class ProductCatalogClient {
     return List.unmodifiable((response['editions'] as List).map((row) =>
         ProductCatalogEdition.fromRow(Map<String, dynamic>.from(row as Map))));
   }
+
+  /// Every refurbished phone on offer, winners and losers alike.
+  Future<RefurbCatalog> refurb({String? teamId}) async =>
+      RefurbCatalog.fromJson(await _call({'action': 'refurb', 'teamId': teamId}));
 
   Future<ProductCatalogPage> listProducts(
       {required ProductCatalogEdition edition,
