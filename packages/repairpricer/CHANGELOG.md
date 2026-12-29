@@ -1,3 +1,12 @@
+## Unreleased
+
+- `OfferView.imageUrl`, from `offer_projection.image_url`: the supplier's own
+  picture of the part. `listOffersForSlot` returns every offer in a slot, the
+  losing ones too, each with `supplierName`, `productUrl` and `imageUrl`.
+
+Server prerequisite (RepairPricer): that column, a supplier sync and a pricing
+pass. Until then `imageUrl` is null.
+
 ## 0.5.0
 
 Refurb offers can be read. `ProductCatalogClient.refurb()` returns every offer,

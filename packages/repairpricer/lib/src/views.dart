@@ -284,6 +284,7 @@ class OfferView {
     this.sku,
     this.productName,
     this.productUrl,
+    this.imageUrl,
     this.rawAttributeLabel,
     this.colour,
     this.colourLabel,
@@ -302,6 +303,11 @@ class OfferView {
   /// Link to the offer on the supplier's own site, when the supplier
   /// exposes one — not every supplier does.
   final String? productUrl;
+
+  /// The supplier's own picture of the part (HTTPS), or null when it shows
+  /// none. Often a thumbnail, and hosted by the supplier, so handle a failed
+  /// load.
+  final String? imageUrl;
   final String? rawAttributeLabel;
 
   /// Cost in [currency] (supplier fetched currency — convert client-side).
@@ -336,6 +342,7 @@ class OfferView {
       sku: row['sku'] as String?,
       productName: row['product_name'] as String?,
       productUrl: row['product_url'] as String?,
+      imageUrl: row['image_url'] as String?,
       rawAttributeLabel: row['raw_attribute_label'] as String?,
       costPriceMinor: (row['cost_price'] as num?)?.toInt() ?? 0,
       shelfPriceMinor: (row['shelf_price'] as num?)?.toInt() ?? 0,

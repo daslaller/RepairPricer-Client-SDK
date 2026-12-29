@@ -328,6 +328,20 @@ void main() {
     });
   });
 
+  test('an offer carries its supplier, page and picture', () {
+    final offer = OfferView.fromRow(const {
+      'code': 'rp-1',
+      'offer_id': 'o1',
+      'supplier_name': 'Spares',
+      'product_url': 'https://www.spares.se/product/a',
+      'image_url': 'https://assets.spares.nu/products/thumb/a.jpg',
+    });
+    expect(offer.supplierName, 'Spares');
+    expect(offer.productUrl, 'https://www.spares.se/product/a');
+    expect(offer.imageUrl, 'https://assets.spares.nu/products/thumb/a.jpg');
+    expect(OfferView.fromRow(const {'code': 'rp-1'}).imageUrl, isNull);
+  });
+
   group('colours (additive columns)', () {
     test('an offer reads its colour key and supplier label', () {
       final offer = OfferView.fromRow(const {
