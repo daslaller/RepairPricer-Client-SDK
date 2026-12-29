@@ -1,3 +1,13 @@
+## 0.5.0
+
+Refurb offers can be read. `ProductCatalogClient.refurb()` returns every offer,
+losers included, with supplier name, product link and picture link;
+`RefurbCatalog.rank()` sorts them into slots.
+
+Server prerequisites (RepairPricer): the tables `refurb_offers` and
+`refurb_sources`, the `refurb_sync` Function, and the `refurb` action in
+`product_catalog_read`. Until then the call answers "Invalid catalog request".
+
 ## 0.4.0
 
 Refurb slots and ranking, re-exported from contract 0.3.0. No server reads yet:

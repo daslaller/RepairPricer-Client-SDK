@@ -106,4 +106,49 @@ void main() {
                 publishedAt: DateTime.now())),
         throwsFormatException);
   });
+
+  test('refurb hands out every competing offer with supplier and links', () async {
+    final now = DateTime.utc(2026, 12, 26);
+    Map<String, Object?> offer(String source, int price, {String grade = 'C'}) => {
+          'offerId': '$source:1',
+          'sourceId': source,
+          'supplierName': source.toUpperCase(),
+          'productUrl': 'https://$source.test/p',
+          'imageUrl': 'https://$source.test/p.jpg',
+          'modelId': 'iphone 13',
+          'storageGb': 128,
+          'grade': grade,
+          'title': 'iPhone 13',
+          'priceMinor': price,
+          'currency': 'SEK',
+          'vatIncluded': true,
+          'priceBasis': 'retail',
+          'observedAt': now.toIso8601String(),
+          'availability': 'inStock',
+        };
+    Map<String, Object?>? sent;
+    final client = ProductCatalogClient.withTransport((request) async {
+      sent = request;
+      return {
+        'ok': true,
+        'offers': [offer('b', 3000), offer('a', 2000), offer('c', 1, grade: 'Q')],
+        'models': {
+          'iphone 13': {'name': 'iPhone 13', 'deviceUid': null}
+        },
+        'sources': [
+          {'sourceId': 'a', 'supplierName': 'A', 'failed': true, 'readAt': null}
+        ],
+      };
+    });
+    final catalog = await client.refurb(teamId: 'team');
+    expect(sent, {'action': 'refurb', 'teamId': 'team'});
+    final slot = catalog.rank(currency: 'SEK', vatRatePercent: 25, now: now).single;
+    expect([for (final o in slot.offers) (o.isWinner, o.offer.supplierName, o.offer.productUrl, o.offer.imageUrl)], [
+      (true, 'A', 'https://a.test/p', 'https://a.test/p.jpg'),
+      (false, 'B', 'https://b.test/p', 'https://b.test/p.jpg'),
+    ]);
+    expect(catalog.modelNames, {'iphone 13': 'iPhone 13'});
+    expect(catalog.deviceUids, isEmpty);
+    expect((catalog.sources.single.failed, catalog.sources.single.readAt), (true, null));
+  });
 }

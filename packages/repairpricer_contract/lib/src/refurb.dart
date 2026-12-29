@@ -128,8 +128,11 @@ class RefurbOffer {
     this.colour,
     this.colourLabel,
     this.supplierSku,
-    this.url,
-  }) {
+    this.supplierName,
+    String? productUrl,
+    String? imageUrl,
+  })  : productUrl = _https(productUrl),
+        imageUrl = _https(imageUrl) {
     if (offerId.trim().isEmpty || sourceId.trim().isEmpty) {
       throw ArgumentError('Offer and source IDs must not be blank');
     }
@@ -147,7 +150,7 @@ class RefurbOffer {
 
   final String offerId;
 
-  /// `dcs`, `inrego`, … Display names belong to the reader.
+  /// `dcs`, `inrego`, … stable, unlike [supplierName].
   final String sourceId;
   final RefurbSlotKey slot;
 
@@ -178,7 +181,27 @@ class RefurbOffer {
   final String? colour;
   final String? colourLabel;
   final String? supplierSku;
-  final String? url;
+
+  /// The source's name as shown to a person. Null in offers stored before it
+  /// was; fall back to [sourceId].
+  final String? supplierName;
+
+  /// The phone's page at the source. HTTPS or null.
+  final String? productUrl;
+
+  /// A picture at the source: of the model in this colour, not of the very
+  /// phone. HTTPS or null. It is the source's own file, so link to it or ask
+  /// them before republishing it.
+  final String? imageUrl;
+
+  /// These become links in someone's browser, so nothing but HTTPS gets in.
+  /// A bad one is dropped: it is no reason to lose the offer.
+  static String? _https(String? value) {
+    final uri = value == null ? null : Uri.tryParse(value);
+    return uri != null && uri.isScheme('https') && uri.host.isNotEmpty && uri.userInfo.isEmpty
+        ? value
+        : null;
+  }
 
   /// Purchase cost including shipping and VAT, in [currency].
   ///
@@ -218,7 +241,9 @@ class RefurbOffer {
       colour: colour,
       colourLabel: colour == null ? null : json['colourLabel'] as String?,
       supplierSku: json['supplierSku'] as String?,
-      url: json['url'] as String?,
+      supplierName: json['supplierName'] as String?,
+      productUrl: json['productUrl'] as String?,
+      imageUrl: json['imageUrl'] as String?,
     );
   }
 
@@ -242,7 +267,9 @@ class RefurbOffer {
         if (colour != null) 'colour': colour,
         if (colour != null && colourLabel != null) 'colourLabel': colourLabel,
         if (supplierSku != null) 'supplierSku': supplierSku,
-        if (url != null) 'url': url,
+        if (supplierName != null) 'supplierName': supplierName,
+        if (productUrl != null) 'productUrl': productUrl,
+        if (imageUrl != null) 'imageUrl': imageUrl,
       };
 }
 
